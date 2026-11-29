@@ -43,6 +43,11 @@ Una vez iniciada la sesión, el panel lateral izquierdo organiza todas las herra
 | **11** | Desarrollador | Ficha técnica del sistema, arquitectura, créditos de autoría y canales de contacto del creador. |
 
 ---
+## Bienvenidos al SIGA-EDU
+
+![Captura del Módulo 01 - Portada e Inicio de Sesión](capture/01_Portada_e_Inicio_de_Sesión.png)
+
+---
 
 ## Guía Detallada Módulo por Módulo
 
@@ -51,15 +56,12 @@ Una vez iniciada la sesión, el panel lateral izquierdo organiza todas las herra
 
 El acceso a **SIGA-EDU** está diseñado en dos etapas visuales para ofrecer una presentación institucional profesional y proteger la información académica mediante credenciales individuales.
 
-> **[ ESPACIO RESERVADO PARA CAPTURA DE PANTALLA — MÓDULO 01: PORTADA DE BIENVENIDA E INICIO DE SESIÓN ]**  
-> *Inserta aquí la imagen de la ventana de este módulo para acompañar la guía.*
-
 1. **Pantalla de Portada Inicial:** Al ingresar a la dirección del sistema, si la portada está habilitada en Configuración, se despliega una imagen institucional a pantalla completa. Haz clic en el botón **«Entrar al Sistema»** ubicado en la parte inferior para avanzar al formulario de acceso.
 2. **Formulario de Acceso al Sistema:** En la pantalla de inicio de sesión se mantiene la imagen institucional de fondo junto al cuadro de acceso a la derecha. Introduce tu **Cédula o Correo Electrónico** y tu **Contraseña**, luego pulsa **«Iniciar Sesión»**.
 3. **Solicitud de Creación de Cuenta:** Si un usuario aún no posee credenciales, puede pulsar el enlace **«Solicitar creación de cuenta»** debajo del botón de ingreso para enviar sus datos a revisión del administrador.
 4. **Cierre de Sesión Seguro:** En cualquier módulo interno, utiliza el botón rojo **«Salir»** ubicado en la esquina superior derecha para cerrar la sesión de forma segura.
 
-![Captura del Módulo 01 - Portada e Inicio de Sesión](capture/01_Portada_e_Inicio_de_Sesión.png)
+![Captura del Módulo 01 - Portada e Inicio de Sesión Login](capture/login.png)
 
 ---
 
@@ -120,10 +122,6 @@ Diseñado para que los docentes y el personal de control de estudios registren c
 > * **Cabecera Centrada, Total y Firma:** Integra el logo institucional, nombre de la institución, suma total al final de la tabla y bloque de firma centrada de compromiso docente.
 > * **Tipos de Evaluación Flexibles:** Combina la lista desplegable con un campo editable para incorporar nuevas formas de evaluar o modificarlas.
 
-![Captura del Módulo 04 - Cargar Notas y Plan de Evaluación](capture/04_Cargar_Notas.png)
-![Captura del Módulo 04 - Calificaciones](capture/04_Cargar_Notas_A.png)
-![Captura del Módulo 04 - Reguistros](capture/04_Cargar_Notas_B.png)
-
 <p align="center">
   <img src="capture/04_Cargar_Notas.png" alt="Captura del Módulo 04 - Cargar Notas y Plan de Evaluación" width="240" />
   <img src="capture/04_Cargar_Notas_A.png" alt="Captura del Módulo 04 - Calificaciones" width="240" />
@@ -148,10 +146,6 @@ Este módulo consolida las calificaciones cargadas y genera vistas listas para r
 | :---: | :---: |
 | ![Captura del Módulo 05 - Avance, Boleta y Control de Estudios](<capture/05_Avance_Boleta_Control.png>) | ![Captura del Módulo 05 - Avance, Boleta y Control de Estudios A](<capture/05_Avance_Boleta_Control_A.png>) |
 
-<p align="center">
-  <img src="capture/05_Avance_Boleta_Control.png" alt="Captura del Módulo 05 - Avance, Boleta y Control de Estudios" width="380" />
-  <img src="capture/05_Avance_Boleta_Control_A.png" alt="Captura del Módulo 05 - Avance, Boleta y Control de Estudios A" width="380" />
-</p>
 ---
 
 ### 06. Módulo de Constancias de Estudio
@@ -184,9 +178,11 @@ Permite emitir carnets institucionales personalizados a doble cara para estudian
    * **Reverso:** Incluye las normas institucionales, teléfono de contacto y firma de autoridad.
 3. **Impresión Directa:** Haz clic en el botón **«Imprimir Carnet»** situado en la esquina superior derecha del módulo para enviar el diseño a impresora o guardarlo como PDF.
 
-| Carnets (Frente y Reverso) | Carnets (Frente y Reverso — Vista A) |
-| :---: | :---: |
-| ![Captura del Módulo 07 - Carnets Frente y Reverso](<capture/07_Carnets_Frente_Reverso.png>) | ![Captura del Módulo 07 - Carnets Frente y Reverso A](<capture/07_Carnets_Frente_Reverso_A.png>) |
+<p align="center">
+  <img src="capture/07_Carnets_Frente_Reverso.png" alt="Captura del Módulo 07 - Carnets Frente y Reverso" width="380" />
+  <img src="capture/07_Carnets_Frente_Reverso_A.png" alt="Captura del Módulo 07 - Carnets Frente y Reverso A" width="380" />
+</p>
+
 ---
 
 ### 08. Módulo de Aprobar Cuentas
