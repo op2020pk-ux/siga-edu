@@ -59,7 +59,7 @@ El acceso a **SIGA-EDU** está diseñado en dos etapas visuales para ofrecer una
 3. **Solicitud de Creación de Cuenta:** Si un usuario aún no posee credenciales, puede pulsar el enlace **«Solicitar creación de cuenta»** debajo del botón de ingreso para enviar sus datos a revisión del administrador.
 4. **Cierre de Sesión Seguro:** En cualquier módulo interno, utiliza el botón rojo **«Salir»** ubicado en la esquina superior derecha para cerrar la sesión de forma segura.
 
-![Captura del Módulo 01 - Portada e Inicio de Sesión](capture/01_Portada e Inicio de Sesión.png)
+![Captura del Módulo 01 - Portada e Inicio de Sesión](capture/01_Portada_e_Inicio_de_Sesión.png)
 
 ---
 
@@ -98,7 +98,7 @@ Permite mantener organizado el registro de todo el personal que labora o presta 
 * **Registro de Nuevo Integrante:** Permite incorporar docentes, coordinadores, personal administrativo, obrero o pasantes mediante un formulario estructurado.
 * **Ficha de Perfil:** Permite visualizar la información detallada de cada trabajador y verificar su estatus dentro de la institución.
 
-![Captura del Módulo 03 - Personal y Servicio](capture/03_Personal y Servicio.png)
+![Captura del Módulo 03 - Personal y Servicio](capture/03_Personal_y_Servicio.png)
 
 ---
 
@@ -123,9 +123,9 @@ Diseñado para que los docentes y el personal de control de estudios registren c
 > * **Cabecera Centrada, Total y Firma:** Integra el logo institucional, nombre de la institución, suma total al final de la tabla y bloque de firma centrada de compromiso docente.
 > * **Tipos de Evaluación Flexibles:** Combina la lista desplegable con un campo editable para incorporar nuevas formas de evaluar o modificarlas.
 
-![Captura del Módulo 04 - Cargar Notas y Plan de Evaluación](capture/04_Cargar Notas.png)
-![Captura del Módulo 04 - Calificaciones](capture/04_Cargar Notas A.png)
-![Captura del Módulo 04 - Reguistros](capture/04_Cargar Notas B.png)
+![Captura del Módulo 04 - Cargar Notas y Plan de Evaluación](capture/04_Cargar_Notas.png)
+![Captura del Módulo 04 - Calificaciones](capture/04_Cargar_Notas_A.png)
+![Captura del Módulo 04 - Reguistros](capture/04_Cargar_Notas_B.png)
 
 ---
 
@@ -141,8 +141,8 @@ Este módulo consolida las calificaciones cargadas y genera vistas listas para r
 * **Boleta Escolar:** Formato estructurado para educación básica y media, con encabezado institucional, datos del estudiante, tabla de materias por lapso y observaciones.
 * **Control de Estudios Universitario:** Formato orientado a educación superior con historial académico acumulado, unidades curriculares y validación de control de estudios.
 
-![Captura del Módulo 05 - Avance, Boleta y Control de Estudios](capture/05_Avance Boleta Control.png)
-![Captura del Módulo 05 - Avance, Boleta y Control de Estudios A](capture/05_Avance  Boleta  Control A.png)
+![Captura del Módulo 05 - Avance, Boleta y Control de Estudios](capture/05_Avance_Boleta_Control.png)
+![Captura del Módulo 05 - Avance, Boleta y Control de Estudios A](capture/05_Avance_Boleta_Control_A.png)
 
 ---
 
@@ -157,8 +157,8 @@ Agiliza la atención administrativa permitiendo generar constancias de estudio f
 1. **Solicitud y Búsqueda del Estudiante:** Selecciona o busca al estudiante por cédula o nombre para cargar automáticamente su código de expediente, grado/carrera y sección.
 2. **Generación e Impresión:** Verifica los datos en pantalla y genera la vista de impresión oficial con membrete institucional, fecha de emisión y firma/cargo de la autoridad competente.
 
-![Captura del Módulo 06 - Constancias de Estudio](capture/06_Constancias de Estudio.png)
-![Captura del Módulo 06 - Constancias de Estudio A](capture/06_Constancias de Estudio A.png)
+![Captura del Módulo 06 - Constancias de Estudio](capture/06_Constancias_de_Estudio.png)
+![Captura del Módulo 06 - Constancias de Estudio A](capture/06_Constancias_de_Estudio_A.png)
 
 ---
 
@@ -176,8 +176,8 @@ Permite emitir carnets institucionales personalizados a doble cara para estudian
    * **Reverso:** Incluye las normas institucionales, teléfono de contacto y firma de autoridad.
 3. **Impresión Directa:** Haz clic en el botón **«Imprimir Carnet»** situado en la esquina superior derecha del módulo para enviar el diseño a impresora o guardarlo como PDF.
 
-![Captura del Módulo 07 - Carnets Frente y Reverso](capture/07_Carnets Frente  Reverso.png)
-![Captura del Módulo 07 - Carnets Frente y Reverso A](capture/07_Carnets Frente  Reverso A.png)
+![Captura del Módulo 07 - Carnets Frente y Reverso](capture/07_Carnets_Frente_Reverso.png)
+![Captura del Módulo 07 - Carnets Frente y Reverso A](capture/07_Carnets_Frente_Reverso_A.png)
 
 ---
 
@@ -192,7 +192,7 @@ Cuando un usuario solicita la creación de su cuenta desde la pantalla de inicio
 * **Revisión de Solicitudes:** Lista los usuarios pendientes con su cédula, nombre completo, correo y rol solicitado.
 * **Aprobación o Rechazo:** Permite activar la cuenta con un clic para habilitar su ingreso al sistema o rechazar solicitudes no autorizadas.
 
-![Captura del Módulo 08 - Aprobar Cuentas](capture/08_Aprobar Cuentas.png)
+![Captura del Módulo 08 - Aprobar Cuentas](capture/08_Aprobar_Cuentas.png)
 
 ---
 
@@ -206,7 +206,7 @@ Garantiza que cada usuario visualice y opere únicamente las funciones correspon
 
 * **Perfiles del Sistema:** Administra roles como *Administrador General*, *Docente*, *Control de Estudios*, *Administrativo* y *Estudiante*.
 
-![Captura del Módulo 09 - Roles y Permisos](capture/09_Roles y Permisos.png)
+![Captura del Módulo 09 - Roles y Permisos](capture/09_Roles_y_Permisos.png)
 
 ---
 
