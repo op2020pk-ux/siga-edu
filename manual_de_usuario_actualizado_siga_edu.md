@@ -124,6 +124,12 @@ Diseñado para que los docentes y el personal de control de estudios registren c
 ![Captura del Módulo 04 - Calificaciones](capture/04_Cargar_Notas_A.png)
 ![Captura del Módulo 04 - Reguistros](capture/04_Cargar_Notas_B.png)
 
+<p align="center">
+  <img src="capture/04_Cargar_Notas.png" alt="Captura del Módulo 04 - Cargar Notas y Plan de Evaluación" width="240" />
+  <img src="capture/04_Cargar_Notas_A.png" alt="Captura del Módulo 04 - Calificaciones" width="240" />
+  <img src="capture/04_Cargar_Notas_B.png" alt="Captura del Módulo 04 - Registros" width="240" />
+</p>
+
 ---
 
 ### 05. Módulo de Avance, Boleta y Control de Estudios
@@ -142,6 +148,10 @@ Este módulo consolida las calificaciones cargadas y genera vistas listas para r
 | :---: | :---: |
 | ![Captura del Módulo 05 - Avance, Boleta y Control de Estudios](<capture/05_Avance_Boleta_Control.png>) | ![Captura del Módulo 05 - Avance, Boleta y Control de Estudios A](<capture/05_Avance_Boleta_Control_A.png>) |
 
+<p align="center">
+  <img src="capture/05_Avance_Boleta_Control.png" alt="Captura del Módulo 05 - Avance, Boleta y Control de Estudios" width="380" />
+  <img src="capture/05_Avance_Boleta_Control_A.png" alt="Captura del Módulo 05 - Avance, Boleta y Control de Estudios A" width="380" />
+</p>
 ---
 
 ### 06. Módulo de Constancias de Estudio
