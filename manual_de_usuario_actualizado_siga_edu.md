@@ -107,9 +107,6 @@ Permite mantener organizado el registro de todo el personal que labora o presta 
 
 Diseñado para que los docentes y el personal de control de estudios registren calificaciones, estructuren el plan de evaluación por asignatura y lapso, personalicen las formas de evaluar y generen el reporte oficial de un plan de evaluación específico listo para imprimir o guardar en PDF.
 
-> **[ ESPACIO RESERVADO PARA CAPTURA DE PANTALLA — MÓDULO 04: MÓDULO DE CARGAR NOTAS Y PLAN DE EVALUACIÓN ]**  
-> *Inserta aquí la imagen de la ventana de este módulo para acompañar la guía.*
-
 1. **Carga de Calificaciones por Estudiante:** Selecciona el Estudiante, la Asignatura / Unidad Curricular y el Lapso / Corte, ingresa la Calificación y una Observación opcional, y pulsa **«Guardar Nota en Base de Datos»** (o **«Actualizar Nota en Base de Datos»** al editar un registro existente).
 2. **Plan de Evaluación por Asignatura y Lapso:** Configura cada actividad evaluativa indicando la Asignatura / Unidad Curricular, el Lapso / Corte, el Tipo de Evaluación, el Nombre / Descripción de la Evaluación, la Ponderación (% del Lapso) y la Fecha (opcional). El sistema controla que la suma porcentual del lapso no supere el 100% y permite editar o eliminar evaluaciones desde la tabla.
 3. **Agregar o Cambiar Tipos de Evaluación:** Junto a la lista desplegable de *«Tipo de Evaluación»* se dispone de un campo de texto para agregar una nueva forma de evaluar o reemplazar/personalizar la seleccionada al crear o editar una evaluación. Los nuevos tipos escritos quedan disponibles en el catálogo para futuras evaluaciones.
@@ -141,8 +138,9 @@ Este módulo consolida las calificaciones cargadas y genera vistas listas para r
 * **Boleta Escolar:** Formato estructurado para educación básica y media, con encabezado institucional, datos del estudiante, tabla de materias por lapso y observaciones.
 * **Control de Estudios Universitario:** Formato orientado a educación superior con historial académico acumulado, unidades curriculares y validación de control de estudios.
 
-![Captura del Módulo 05 - Avance, Boleta y Control de Estudios](capture/05_Avance_Boleta_Control.png)
-![Captura del Módulo 05 - Avance, Boleta y Control de Estudios A](capture/05_Avance_Boleta_Control_A.png)
+| Avance, Boleta y Control | Avance, Boleta y Control (Vista A) |
+| :---: | :---: |
+| ![Captura del Módulo 05 - Avance, Boleta y Control de Estudios](<capture/05_Avance_Boleta_Control.png>) | ![Captura del Módulo 05 - Avance, Boleta y Control de Estudios A](<capture/05_Avance_Boleta_Control_A.png>) |
 
 ---
 
@@ -157,9 +155,9 @@ Agiliza la atención administrativa permitiendo generar constancias de estudio f
 1. **Solicitud y Búsqueda del Estudiante:** Selecciona o busca al estudiante por cédula o nombre para cargar automáticamente su código de expediente, grado/carrera y sección.
 2. **Generación e Impresión:** Verifica los datos en pantalla y genera la vista de impresión oficial con membrete institucional, fecha de emisión y firma/cargo de la autoridad competente.
 
-![Captura del Módulo 06 - Constancias de Estudio](capture/06_Constancias_de_Estudio.png)
-![Captura del Módulo 06 - Constancias de Estudio A](capture/06_Constancias_de_Estudio_A.png)
-
+| Constancias de Estudio | Constancias de Estudio (Vista A) |
+| :---: | :---: |
+| ![Captura del Módulo 06 - Constancias de Estudio](<capture/06_Constancias_de_Estudio.png>) | ![Captura del Módulo 06 - Constancias de Estudio A](<capture/06_Constancias_de_Estudio_A.png>) |
 ---
 
 ### 07. Módulo de Carnets (Frente y Reverso)
@@ -176,9 +174,9 @@ Permite emitir carnets institucionales personalizados a doble cara para estudian
    * **Reverso:** Incluye las normas institucionales, teléfono de contacto y firma de autoridad.
 3. **Impresión Directa:** Haz clic en el botón **«Imprimir Carnet»** situado en la esquina superior derecha del módulo para enviar el diseño a impresora o guardarlo como PDF.
 
-![Captura del Módulo 07 - Carnets Frente y Reverso](capture/07_Carnets_Frente_Reverso.png)
-![Captura del Módulo 07 - Carnets Frente y Reverso A](capture/07_Carnets_Frente_Reverso_A.png)
-
+| Carnets (Frente y Reverso) | Carnets (Frente y Reverso — Vista A) |
+| :---: | :---: |
+| ![Captura del Módulo 07 - Carnets Frente y Reverso](<capture/07_Carnets_Frente_Reverso.png>) | ![Captura del Módulo 07 - Carnets Frente y Reverso A](<capture/07_Carnets_Frente_Reverso_A.png>) |
 ---
 
 ### 08. Módulo de Aprobar Cuentas
