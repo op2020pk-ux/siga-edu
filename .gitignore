@@ -1,0 +1,11 @@
+# Archivos temporales y del sistema
+*.log
+*.tmp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+
+# Dependencias / temporales locales
+vendor/
+node_modules/
