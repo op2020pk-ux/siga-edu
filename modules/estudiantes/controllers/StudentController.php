@@ -125,6 +125,53 @@ class StudentController
         return null;
     }
 
+    private static function writeStudentPdfFile(array $student, array $config, int $id): string
+    {
+        $cedDigits = preg_replace('/\D+/', '', (string)($student['cedula'] ?? ''));
+        $fileName = 'SIGA-EDU-' . ($cedDigits !== '' ? $cedDigits : 'estudiante_' . $id) . '.pdf';
+
+        $root = self::projectRoot();
+        $folder = $root . '/DATOS ESTUDIANTILES PDF';
+        if (!is_dir($folder)) {
+            @mkdir($folder, 0775, true);
+        }
+        $fullPdfPath = $folder . '/' . $fileName;
+
+        $lineas = [
+            ($config['nombre_institucion'] ?? 'SIGA-EDU') . ' - FICHA ESTUDIANTIL',
+            'Codigo Unico: ' . ($student['codigo_unico_calc'] ?? '') . ' | Cedula: ' . ($student['cedula_fmt'] ?? ($student['cedula'] ?? '')),
+            'Nombre y Apellido: ' . ($student['nombres'] ?? '') . ' ' . ($student['apellidos'] ?? ''),
+            'Fecha Nac.: ' . ($student['fecha_nac_fmt'] ?? '—') . ' | Edad: ' . ($student['edad_fmt'] ?? '—') . ' | Genero: ' . ($student['genero_fmt'] ?? '—'),
+            'Fecha Ingreso: ' . ($student['fecha_ingreso_fmt'] ?? '—') . ' | Ano Academico: ' . ($student['anio_acad_fmt'] ?? '—'),
+            'Representante: ' . ($student['representante_nombre'] ?? '—') . ' | Telefono: ' . ($student['telefono_fmt'] ?? '—'),
+            'Direccion: ' . ($student['direccion_fmt'] ?? '—'),
+            'Observacion: ' . ($student['observacion_fmt'] ?? '—'),
+        ];
+
+        $stream = "BT /F1 11 Tf 40 750 Td 16 TL ";
+        foreach ($lineas as $l) {
+            $ascii = @iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $l);
+            $safe = $ascii !== false ? $ascii : $l;
+            $cleanTxt = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $safe);
+            $stream .= "({$cleanTxt}) Tj T* ";
+        }
+        $stream .= "ET";
+
+        $pdf = "%PDF-1.4\n1 0 obj<< /Type /Catalog /Pages 2 0 R >>endobj\n"
+             . "2 0 obj<< /Type /Pages /Kids [3 0 R] /Count 1 >>endobj\n"
+             . "3 0 obj<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>endobj\n"
+             . "4 0 obj<< /Length " . strlen($stream) . " >>stream\n{$stream}\nendstream endobj\n"
+             . "5 0 obj<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>endobj\n";
+        $xrefPos = strlen($pdf);
+        $pdf .= "xref\n0 6\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000241 00000 n \n"
+              . str_pad((string)($xrefPos - 68), 10, '0', STR_PAD_LEFT) . " 00000 n \n"
+              . "trailer<< /Size 6 /Root 1 0 R >>\nstartxref\n{$xrefPos}\n%%EOF";
+
+        @file_put_contents($fullPdfPath, $pdf);
+
+        return '/opt/lampp/htdocs/siga-edu/DATOS ESTUDIANTILES PDF/' . $fileName;
+    }
+
     public static function index(PDO $pdo, array $currentUser): array
     {
         Rbac::requirePermission($pdo, $currentUser, 'estudiantes.ver');
@@ -405,6 +452,319 @@ class StudentController
             'edit_mode' => (($_GET['edit'] ?? '') === '1') || ($error !== null),
             'message' => $message,
             'error' => $error,
+        ];
+    }
+
+    public static function buildUniqueStudentCode(string $cedulaRaw, string $nombresRaw, string $apellidosRaw): string
+    {
+        $digits = preg_replace('/\D/', '', $cedulaRaw);
+        $prim2 = str_pad(substr($digits, 0, 2), 2, '0', STR_PAD_LEFT);
+        $ult2 = strlen($digits) >= 2 ? substr($digits, -2) : str_pad($digits, 2, '0', STR_PAD_LEFT);
+
+        $iniciales = '';
+        $palabras = preg_split('/\s+/', trim($nombresRaw . ' ' . $apellidosRaw)) ?: [];
+        foreach ($palabras as $p) {
+            if ($p !== '') {
+                $iniciales .= mb_strtoupper(mb_substr($p, 0, 1, 'UTF-8'), 'UTF-8');
+            }
+        }
+
+        return $prim2 . $iniciales . $ult2;
+    }
+
+    public static function listatado(PDO $pdo, array $currentUser): array
+    {
+        Rbac::requirePermission($pdo, $currentUser, 'estudiantes.ver');
+
+        $message = null;
+        $error = null;
+
+        $estCols = self::getTableColumns($pdo, 'estudiantes');
+        $userCols = self::getTableColumns($pdo, 'usuarios');
+        $estPhotoCol = self::findPhotoColumn($estCols);
+        $userPhotoCol = self::findPhotoColumn($userCols);
+
+        if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form_action'] ?? '') === 'quick_update_listatado') {
+            $sid = (int)($_POST['student_id'] ?? 0);
+            $cedula = trim($_POST['cedula'] ?? '');
+            $nombres = trim($_POST['nombres'] ?? '');
+            $apellidos = trim($_POST['apellidos'] ?? '');
+            $fechaNac = trim($_POST['fecha_nacimiento'] ?? '');
+            $genero = trim($_POST['genero'] ?? '');
+            $fechaIngreso = trim($_POST['fecha_ingreso'] ?? '');
+            $anioEscolar = trim($_POST['anio_escolar'] ?? '');
+            $mencion = trim($_POST['mencion'] ?? '');
+            $nivel = trim($_POST['nivel_o_carrera'] ?? '');
+            $representante = trim($_POST['representante_nombre'] ?? '');
+            $telefono = trim($_POST['representante_telefono'] ?? '');
+            $direccion = trim($_POST['direccion'] ?? '');
+            $observacion = trim($_POST['observacion'] ?? '');
+
+            if ($sid <= 0 || $cedula === '' || $nombres === '' || $apellidos === '') {
+                $error = 'Cédula, nombres y apellidos son obligatorios.';
+            } else {
+                $pdo->beginTransaction();
+                try {
+                    $stmtCur = $pdo->prepare("SELECT usuario_id FROM estudiantes WHERE id = :id LIMIT 1");
+                    $stmtCur->execute(['id' => $sid]);
+                    $uid = (int)($stmtCur->fetchColumn() ?: 0);
+
+                    if ($uid > 0) {
+                        $nuevaFoto = !empty($_FILES['foto']) ? self::saveUploadedStudentPhoto($_FILES['foto']) : null;
+
+                        $uSet = ['cedula = :ced', 'nombres = :nom', 'apellidos = :ape'];
+                        $uParams = ['ced' => $cedula, 'nom' => $nombres, 'ape' => $apellidos, 'uid' => $uid];
+
+                        if (in_array('fecha_nacimiento', $userCols, true)) {
+                            $uSet[] = 'fecha_nacimiento = :fnac';
+                            $uParams['fnac'] = $fechaNac !== '' ? $fechaNac : null;
+                        }
+                        if (in_array('genero', $userCols, true)) {
+                            $uSet[] = 'genero = :gen';
+                            $uParams['gen'] = $genero !== '' ? $genero : null;
+                        }
+                        if (in_array('direccion', $userCols, true)) {
+                            $uSet[] = 'direccion = :dir';
+                            $uParams['dir'] = $direccion !== '' ? $direccion : null;
+                        }
+                        if ($userPhotoCol && $nuevaFoto !== null) {
+                            $uSet[] = "`{$userPhotoCol}` = :ufoto";
+                            $uParams['ufoto'] = $nuevaFoto;
+                        }
+
+                        $pdo->prepare("UPDATE usuarios SET " . implode(', ', $uSet) . " WHERE id = :uid")->execute($uParams);
+
+                        $eSet = [];
+                        $eParams = ['id' => $sid];
+                        $eMap = [
+                            'fecha_nacimiento' => $fechaNac !== '' ? $fechaNac : null,
+                            'genero' => $genero !== '' ? $genero : null,
+                            'sexo' => $genero !== '' ? $genero : null,
+                            'fecha_ingreso' => $fechaIngreso !== '' ? $fechaIngreso : null,
+                            'anio_escolar' => $anioEscolar !== '' ? $anioEscolar : null,
+                            'ano_escolar' => $anioEscolar !== '' ? $anioEscolar : null,
+                            'mencion' => $mencion !== '' ? $mencion : null,
+                            'nivel_o_carrera' => $nivel !== '' ? $nivel : null,
+                            'representante_nombre' => $representante !== '' ? $representante : null,
+                            'representante_telefono' => $telefono !== '' ? $telefono : null,
+                            'telefono' => $telefono !== '' ? $telefono : null,
+                            'direccion' => $direccion !== '' ? $direccion : null,
+                            'observacion' => $observacion !== '' ? $observacion : null,
+                            'observaciones' => $observacion !== '' ? $observacion : null,
+                            'condiciones_medicas' => $observacion !== '' ? $observacion : null,
+                        ];
+                        if ($estPhotoCol && $nuevaFoto !== null) {
+                            $eMap[$estPhotoCol] = $nuevaFoto;
+                        }
+
+                        foreach ($eMap as $col => $val) {
+                            if (in_array($col, $estCols, true)) {
+                                $eSet[] = "`{$col}` = :{$col}";
+                                $eParams[$col] = $val;
+                            }
+                        }
+
+                        if (!empty($eSet)) {
+                            $pdo->prepare("UPDATE estudiantes SET " . implode(', ', $eSet) . " WHERE id = :id")->execute($eParams);
+                        }
+
+                        $pdo->commit();
+                        $message = 'Datos del estudiante actualizados correctamente.';
+                    } else {
+                        $pdo->rollBack();
+                        $error = 'Estudiante no encontrado.';
+                    }
+                } catch (Throwable $e) {
+                    $pdo->rollBack();
+                    $error = 'Error al actualizar: ' . $e->getMessage();
+                }
+            }
+        }
+
+        $photoSelect = 'NULL AS foto_guardada';
+        if ($estPhotoCol && $userPhotoCol) {
+            $photoSelect = "COALESCE(NULLIF(e.`{$estPhotoCol}`, ''), NULLIF(u.`{$userPhotoCol}`, '')) AS foto_guardada";
+        } elseif ($estPhotoCol) {
+            $photoSelect = "e.`{$estPhotoCol}` AS foto_guardada";
+        } elseif ($userPhotoCol) {
+            $photoSelect = "u.`{$userPhotoCol}` AS foto_guardada";
+        }
+
+        $selectParts = ['e.*', 'u.cedula', 'u.nombres', 'u.apellidos', $photoSelect];
+        foreach (['fecha_nacimiento', 'genero', 'direccion', 'telefono', 'edad'] as $uCol) {
+            if (in_array($uCol, $userCols, true)) {
+                $selectParts[] = "u.`{$uCol}` AS usuario_{$uCol}";
+            }
+        }
+
+        $joins = ['INNER JOIN usuarios u ON u.id = e.usuario_id'];
+        $hasPeriodos = false;
+        try {
+            $pdo->query("SELECT 1 FROM periodos_lectivos LIMIT 1");
+            $hasPeriodos = true;
+        } catch (Throwable $e) {
+        }
+        if ($hasPeriodos && in_array('periodo_id', $estCols, true)) {
+            $selectParts[] = 'pl.nombre AS periodo_nombre';
+            $joins[] = 'LEFT JOIN periodos_lectivos pl ON pl.id = e.periodo_id';
+        }
+
+        $stmt = $pdo->query("SELECT " . implode(', ', $selectParts) . " FROM estudiantes e " . implode(' ', $joins) . " ORDER BY e.id ASC");
+        $allRows = $stmt ? $stmt->fetchAll(PDO::FETCH_ASSOC) : [];
+
+        $opciones = ['anios' => [], 'menciones' => [], 'grados' => []];
+        foreach ($allRows as &$row) {
+            $row['foto_data_uri'] = self::resolvePhotoDataUri($row['foto_guardada'] ?? null);
+            $row['codigo_unico_calc'] = self::buildUniqueStudentCode(
+                (string)($row['cedula'] ?? ''),
+                (string)($row['nombres'] ?? ''),
+                (string)($row['apellidos'] ?? '')
+            );
+
+            $anioVal = trim((string)($row['periodo_nombre'] ?? $row['anio_escolar'] ?? $row['ano_escolar'] ?? ''));
+            $mencionVal = trim((string)($row['mencion'] ?? ''));
+            $gradoVal = trim((string)($row['nivel_o_carrera'] ?? ''));
+
+            if ($anioVal !== '' && !in_array($anioVal, $opciones['anios'], true)) $opciones['anios'][] = $anioVal;
+            if ($mencionVal !== '' && !in_array($mencionVal, $opciones['menciones'], true)) $opciones['menciones'][] = $mencionVal;
+            if ($gradoVal !== '' && !in_array($gradoVal, $opciones['grados'], true)) $opciones['grados'][] = $gradoVal;
+        }
+        unset($row);
+
+        $fAnio = trim($_GET['anio'] ?? '');
+        $fMencion = trim($_GET['mencion'] ?? '');
+        $fGrado = trim($_GET['grado'] ?? '');
+        $fQuery = mb_strtolower(trim($_GET['q'] ?? ''), 'UTF-8');
+
+        $filtered = array_values(array_filter($allRows, static function (array $r) use ($fAnio, $fMencion, $fGrado, $fQuery): bool {
+            $anioVal = trim((string)($r['periodo_nombre'] ?? $r['anio_escolar'] ?? $r['ano_escolar'] ?? ''));
+            $mencionVal = trim((string)($r['mencion'] ?? ''));
+            $gradoVal = trim((string)($r['nivel_o_carrera'] ?? ''));
+
+            if ($fAnio !== '' && $anioVal !== $fAnio) return false;
+            if ($fMencion !== '' && $mencionVal !== $fMencion) return false;
+            if ($fGrado !== '' && $gradoVal !== $fGrado) return false;
+
+            if ($fQuery !== '') {
+                $cedClean = preg_replace('/\D/', '', (string)($r['cedula'] ?? ''));
+                $qClean = preg_replace('/\D/', '', $fQuery);
+                $haystack = mb_strtolower(
+                    ($r['cedula'] ?? '') . ' ' . $cedClean . ' ' . ($r['codigo_unico_calc'] ?? '') . ' ' . ($r['nombres'] ?? '') . ' ' . ($r['apellidos'] ?? ''),
+                    'UTF-8'
+                );
+                if (!str_contains($haystack, $fQuery) && ($qClean === '' || !str_contains($cedClean, $qClean))) {
+                    return false;
+                }
+            }
+            return true;
+        }));
+
+        $editId = (int)($_GET['edit_id'] ?? 0);
+        $editStudent = null;
+        if ($editId > 0) {
+            foreach ($allRows as $r) {
+                if ((int)$r['id'] === $editId) {
+                    $editStudent = $r;
+                    break;
+                }
+            }
+        }
+
+        return [
+            'students' => $filtered,
+            'opciones' => $opciones,
+            'filtros' => [
+                'anio' => $fAnio,
+                'mencion' => $fMencion,
+                'grado' => $fGrado,
+                'q' => trim($_GET['q'] ?? ''),
+            ],
+            'edit_student' => $editStudent,
+            'message' => $message,
+            'error' => $error,
+        ];
+    }
+
+    public static function studentPdf(PDO $pdo, array $currentUser): array
+    {
+        Rbac::requirePermission($pdo, $currentUser, 'estudiantes.ver');
+        $id = (int)($_GET['id'] ?? ($_POST['student_id'] ?? 0));
+
+        $config = $pdo->query("SELECT * FROM configuracion_sistema WHERE id = 1")->fetch(PDO::FETCH_ASSOC) ?: [];
+        $estCols = self::getTableColumns($pdo, 'estudiantes');
+        $userCols = self::getTableColumns($pdo, 'usuarios');
+        $estPhotoCol = self::findPhotoColumn($estCols);
+        $userPhotoCol = self::findPhotoColumn($userCols);
+
+        $photoSelect = 'NULL AS foto_guardada';
+        if ($estPhotoCol && $userPhotoCol) {
+            $photoSelect = "COALESCE(NULLIF(e.`{$estPhotoCol}`, ''), NULLIF(u.`{$userPhotoCol}`, '')) AS foto_guardada";
+        } elseif ($estPhotoCol) {
+            $photoSelect = "e.`{$estPhotoCol}` AS foto_guardada";
+        } elseif ($userPhotoCol) {
+            $photoSelect = "u.`{$userPhotoCol}` AS foto_guardada";
+        }
+
+        $stmt = $pdo->prepare(
+            "SELECT e.*, u.cedula, u.nombres, u.apellidos, {$photoSelect}
+             FROM estudiantes e
+             INNER JOIN usuarios u ON u.id = e.usuario_id
+             WHERE e.id = :id LIMIT 1"
+        );
+        $stmt->execute(['id' => $id]);
+        $student = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+
+        $savedFullPath = '';
+        if ($student) {
+            $cedDigits = preg_replace('/\D+/', '', (string)($student['cedula'] ?? ''));
+            $student['cedula_fmt'] = $cedDigits !== '' ? number_format((int)$cedDigits, 0, '', '.') : ($student['cedula'] ?? '');
+            $student['codigo_unico_calc'] = self::buildUniqueStudentCode(
+                (string)($student['cedula'] ?? ''),
+                (string)($student['nombres'] ?? ''),
+                (string)($student['apellidos'] ?? '')
+            );
+            $student['foto_data_uri'] = self::resolvePhotoDataUri($student['foto_guardada'] ?? null);
+
+            $fnac = trim((string)($student['fecha_nacimiento'] ?? ''));
+            $student['fecha_nac_fmt'] = ($fnac !== '' && !str_starts_with($fnac, '0000-00-00')) ? date('d/m/Y', strtotime($fnac)) : '—';
+            $student['edad_fmt'] = ($fnac !== '' && !str_starts_with($fnac, '0000-00-00')) ? (string)(new DateTime($fnac))->diff(new DateTime('today'))->y : (string)($student['edad'] ?? '—');
+
+            $g = mb_strtoupper(trim((string)($student['genero'] ?? $student['sexo'] ?? '')), 'UTF-8');
+            $student['genero_fmt'] = ($g === 'M' || str_starts_with($g, 'MASC')) ? 'MASCULINO' : (($g === 'F' || str_starts_with($g, 'FEM') || str_starts_with($g, 'FIM')) ? 'FEMENINA' : ($g !== '' ? $g : '—'));
+
+            $fing = trim((string)($student['fecha_ingreso'] ?? $student['created_at'] ?? ''));
+            $student['fecha_ingreso_fmt'] = ($fing !== '' && !str_starts_with($fing, '0000-00-00')) ? date('d/m/Y', strtotime($fing)) : '—';
+            $student['anio_acad_fmt'] = trim((string)($student['anio_escolar'] ?? $student['ano_escolar'] ?? '—'));
+
+            $telDigits = preg_replace('/\D/', '', (string)($student['representante_telefono'] ?? $student['telefono'] ?? ''));
+            $student['telefono_fmt'] = strlen($telDigits) === 11
+                ? substr($telDigits, 0, 4) . '-' . substr($telDigits, 4, 3) . '-' . substr($telDigits, 7, 2) . '-' . substr($telDigits, 9, 2)
+                : (trim((string)($student['representante_telefono'] ?? $student['telefono'] ?? '')) !== '' ? trim((string)($student['representante_telefono'] ?? $student['telefono'] ?? '')) : '—');
+
+            $student['direccion_fmt'] = trim((string)($student['direccion'] ?? $student['usuario_direccion'] ?? '—'));
+            $student['observacion_fmt'] = trim((string)($student['observacion'] ?? $student['observaciones'] ?? $student['condiciones_medicas'] ?? '—'));
+
+            if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form_action'] ?? '') === 'save_student_pdf') {
+                $savedFullPath = self::writeStudentPdfFile($student, $config, $id);
+
+                if (($_GET['ajax_save_pdf'] ?? '') === '1') {
+                    while (ob_get_level() > 0) {
+                        @ob_end_clean();
+                    }
+                    header('Content-Type: application/json; charset=UTF-8');
+                    echo json_encode([
+                        'ok' => is_file($savedFullPath),
+                        'saved_path' => $savedFullPath,
+                    ], JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+            }
+        }
+
+        return [
+            'config' => $config,
+            'student' => $student,
+            'pdf_saved_path' => $savedFullPath,
         ];
     }
 }

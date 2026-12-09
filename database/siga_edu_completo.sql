@@ -123,6 +123,7 @@ CREATE TABLE IF NOT EXISTS estudiantes (
     codigo_expediente VARCHAR(40) NOT NULL UNIQUE,
     nivel_o_carrera VARCHAR(140) NOT NULL,
     seccion_o_cohorte VARCHAR(80) NOT NULL,
+    sexo ENUM('Masculino','Femenino') DEFAULT NULL,
     representante_nombre VARCHAR(150) DEFAULT NULL,
     representante_telefono VARCHAR(40) DEFAULT NULL,
     condiciones_medicas TEXT DEFAULT NULL,
@@ -288,7 +289,7 @@ INSERT IGNORE INTO usuarios (
  '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0416-3000003',
  'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
 (4, 'V-30000004', 'Lucía Fernanda', 'Torres Gómez', 'l.torres@siga-edu.local',
- '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0424-3000004',
+ '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0424-0000004',
  'public/uploads/users_photos/default-user.png', 'pasante', 'pendiente_aprobacion', 5);
 
 -- Garantiza que el usuario id = 1 tenga exactamente ese correo y contraseña '123456'
@@ -326,10 +327,10 @@ INSERT IGNORE INTO unidades_curriculares (id, codigo, nombre, nivel_o_trayecto, 
 (3, 'LEN-103', 'Lenguaje y Comunicación', '1er Año / Trayecto I', 3, 4, 2);
 
 INSERT IGNORE INTO estudiantes (
-    id, usuario_id, codigo_expediente, nivel_o_carrera, seccion_o_cohorte,
+    id, usuario_id, codigo_expediente, nivel_o_carrera, seccion_o_cohorte, sexo,
     representante_nombre, representante_telefono, condiciones_medicas, estado_academico
 ) VALUES
-(1, 3, 'EXP-2026-0001', '1er Año / Informática', 'Sección A',
+(1, 3, 'EXP-2026-0001', '1er Año / Informática', 'Sección A', 'Masculino',
  'Carmen Silva', '0416-5551234', 'Ninguna reportada', 'Activo');
 
 INSERT IGNORE INTO fichas_personal (

@@ -7,9 +7,11 @@ require_once __DIR__ . '/../core/PdfGenerator.php';
 
 require_once __DIR__ . '/../modules/auth/controllers/AuthController.php';
 require_once __DIR__ . '/../modules/auth/controllers/AccountApprovalController.php';
+require_once __DIR__ . '/../modules/dashboard/controllers/DashboardController.php';
 require_once __DIR__ . '/../modules/roles/controllers/RoleController.php';
 require_once __DIR__ . '/../modules/personal/controllers/StaffController.php';
 require_once __DIR__ . '/../modules/estudiantes/controllers/StudentController.php';
+require_once __DIR__ . '/../modules/estudiantes/controllers/PagosController.php';
 require_once __DIR__ . '/../modules/calificaciones/controllers/GradeController.php';
 require_once __DIR__ . '/../modules/calificaciones/controllers/AcademicReportController.php';
 require_once __DIR__ . '/../modules/constancias/controllers/CertificateController.php';
@@ -34,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form_action'] ?? '') === '
     exit;
 }
 
-$route = $_GET['route'] ?? 'login';
+$route = $_GET['route'] ?? null;
 
 if ($route === 'logout') {
     Auth::logout();
@@ -46,8 +48,10 @@ if ($route === 'logout') {
 $currentUser = Auth::user();
 $publicRoutes = ['login', 'register'];
 
-if (!$currentUser && !in_array($route, $publicRoutes, true)) {
-    $route = 'login';
+if (!$currentUser) {
+    $route = in_array($route, $publicRoutes, true) ? $route : 'login';
+} elseif ($route === null || $route === '') {
+    $route = 'dashboard';
 }
 
 $viewFile = null;
@@ -61,6 +65,10 @@ switch ($route) {
     case 'register':
         $data = AuthController::register($pdo, $authRules);
         $viewFile = __DIR__ . '/../modules/auth/views/register.php';
+        break;
+    case 'dashboard':
+        $data = DashboardController::index($pdo, $currentUser);
+        $viewFile = __DIR__ . '/../modules/dashboard/views/dashboard_index.php';
         break;
     case 'pending_approvals':
         $data = AccountApprovalController::handle($pdo, $currentUser);
@@ -94,9 +102,37 @@ switch ($route) {
         $data = StudentController::record($pdo, $currentUser);
         $viewFile = __DIR__ . '/../modules/estudiantes/views/student_record.php';
         break;
+    case 'listatado':
+        $data = StudentController::listatado($pdo, $currentUser);
+        $viewFile = __DIR__ . '/../modules/estudiantes/views/listatado.php';
+        break;
+    case 'student_pdf':
+        $data = StudentController::studentPdf($pdo, $currentUser);
+        $viewFile = __DIR__ . '/../modules/estudiantes/views/student_pdf.php';
+        break;
+    case 'pagos':
+        $data = PagosController::index($pdo, $currentUser);
+        $viewFile = __DIR__ . '/../modules/estudiantes/views/pagos.php';
+        break;
     case 'grade_entry':
-        $data = GradeController::entry($pdo, $currentUser);
+        $data = GradeController::entry($pdo, $currentUser, 'grade_entry');
         $viewFile = __DIR__ . '/../modules/calificaciones/views/grade_entry.php';
+        break;
+    case 'plan_evaluacion':
+        $data = GradeController::entry($pdo, $currentUser, 'plan_evaluacion');
+        $viewFile = __DIR__ . '/../modules/calificaciones/views/plan_evaluacion.php';
+        break;
+    case 'ultimas_calificaciones':
+        $data = GradeController::entry($pdo, $currentUser, 'ultimas_calificaciones');
+        $viewFile = __DIR__ . '/../modules/calificaciones/views/ultimas_calificaciones.php';
+        break;
+    case 'lapsos_cortes':
+        $data = GradeController::entry($pdo, $currentUser, 'lapsos_cortes');
+        $viewFile = __DIR__ . '/../modules/calificaciones/views/lapsos_cortes.php';
+        break;
+    case 'unidades_curriculares':
+        $data = GradeController::entry($pdo, $currentUser, 'unidades_curriculares');
+        $viewFile = __DIR__ . '/../modules/calificaciones/views/unidades_curriculares.php';
         break;
     case 'grade_progress':
         $data = GradeController::progress($pdo, $currentUser);
@@ -131,8 +167,13 @@ switch ($route) {
         $viewFile = __DIR__ . '/../modules/desarrollador/views/developer_info.php';
         break;
     default:
-        $data = AuthController::login($pdo);
-        $viewFile = __DIR__ . '/../modules/auth/views/login.php';
+        if ($currentUser) {
+            $data = DashboardController::index($pdo, $currentUser);
+            $viewFile = __DIR__ . '/../modules/dashboard/views/dashboard_index.php';
+        } else {
+            $data = AuthController::login($pdo);
+            $viewFile = __DIR__ . '/../modules/auth/views/login.php';
+        }
         break;
 }
 
@@ -175,9 +216,16 @@ $mostrarPortada = ($route === 'login') && empty($_SESSION['portada_vista']) && $
             </div>
         </div>
         <ul class="nav-list">
-            <li><a class="nav-link <?= $route === 'estudiantes' ? 'active' : '' ?>" href="index.php?route=estudiantes">Estudiantes</a></li>
+            <li><a class="nav-link <?= ($route ?? '') === 'dashboard' ? 'active' : '' ?>" href="index.php?route=dashboard">Dashboard</a></li>
+            <li><a class="nav-link <?= ($route ?? '') === 'estudiantes' ? 'active' : '' ?>" href="index.php?route=estudiantes">Estudiantes</a></li>
+            <li><a class="nav-link <?= ($route ?? '') === 'listatado' ? 'active' : '' ?>" href="index.php?route=listatado" style="padding-left:24px;font-size:0.92em;">↳ Ver Registros (Listado)</a></li>
+            <li><a class="nav-link <?= ($route ?? '') === 'pagos' ? 'active' : '' ?>" href="index.php?route=pagos" style="padding-left:24px;font-size:0.92em;">↳ Pagos y Cobros</a></li>
             <li><a class="nav-link <?= $route === 'staff' ? 'active' : '' ?>" href="index.php?route=staff">Personal y Servicio</a></li>
-            <li><a class="nav-link <?= $route === 'grade_entry' ? 'active' : '' ?>" href="index.php?route=grade_entry">Cargar Notas</a></li>
+            <li><a class="nav-link <?= ($route ?? '') === 'grade_entry' ? 'active' : '' ?>" href="index.php?route=grade_entry">Cargar Notas</a></li>
+            <li><a class="nav-link <?= ($route ?? '') === 'plan_evaluacion' ? 'active' : '' ?>" href="index.php?route=plan_evaluacion" style="padding-left:24px;font-size:0.92em;">↳ Plan de Evaluación</a></li>
+            <li><a class="nav-link <?= ($route ?? '') === 'ultimas_calificaciones' ? 'active' : '' ?>" href="index.php?route=ultimas_calificaciones" style="padding-left:24px;font-size:0.92em;">↳ Últimas Calificaciones</a></li>
+            <li><a class="nav-link <?= ($route ?? '') === 'lapsos_cortes' ? 'active' : '' ?>" href="index.php?route=lapsos_cortes" style="padding-left:24px;font-size:0.92em;">↳ Lapsos / Cortes</a></li>
+            <li><a class="nav-link <?= ($route ?? '') === 'unidades_curriculares' ? 'active' : '' ?>" href="index.php?route=unidades_curriculares" style="padding-left:24px;font-size:0.92em;">↳ Unidades Curriculares</a></li>
             <li><a class="nav-link <?= $route === 'grade_progress' ? 'active' : '' ?>" href="index.php?route=grade_progress">Avance / Boleta / Control</a></li>
             <li><a class="nav-link <?= $route === 'certificate_request' ? 'active' : '' ?>" href="index.php?route=certificate_request">Constancias de Estudio</a></li>
             <li><a class="nav-link <?= $route === 'idcard_search' ? 'active' : '' ?>" href="index.php?route=idcard_search">Carnets (Frente / Reverso)</a></li>

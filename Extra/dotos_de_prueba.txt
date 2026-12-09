@@ -1,0 +1,240 @@
+USE `siga_edu`;
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- 1. Asegura columna `sexo` en `estudiantes` por si se ejecuta desde cero
+SET @col_exists := (
+    SELECT COUNT(*)
+    FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = 'siga_edu'
+      AND TABLE_NAME = 'estudiantes'
+      AND COLUMN_NAME = 'sexo'
+);
+SET @sql_add_sexo := IF(
+    @col_exists = 0,
+    'ALTER TABLE `estudiantes` ADD COLUMN `sexo` ENUM(''Masculino'',''Femenino'') DEFAULT NULL AFTER `seccion_o_cohorte`;',
+    'SELECT 1;'
+);
+PREPARE stmt_sexo FROM @sql_add_sexo;
+EXECUTE stmt_sexo;
+DEALLOCATE PREPARE stmt_sexo;
+
+-- 2. Configuración institucional (modo universidad)
+INSERT INTO `configuracion_sistema` (
+    `id`, `institucion_id`, `nombre_institucion`, `rif_codigo`, `telefono`, `direccion`,
+    `logo_url`, `modo_sistema`, `sector`, `requiere_aprobacion_registro`,
+    `nota_reverso_carnet`, `cargo_autoridad`, `moneda_principal`
+) VALUES (
+    1, 1, 'Universidad Politécnica y Tecnológica SIGA-UNIV', 'J-40987654-1',
+    '+58 244-321-9870', 'Av. Universidad, Sector El Centro, La Victoria, Aragua',
+    'img_sistema/logo-institucion.png', 'universidad', 'privado', 1,
+    'Este carnet acredita al portador como miembro activo de la comunidad universitaria SIGA-UNIV. En caso de extravío, reportar a Control de Estudios o Seguridad.',
+    'Rectorado / Secretaría de Control de Estudios', 'USD'
+)
+ON DUPLICATE KEY UPDATE
+    `nombre_institucion` = VALUES(`nombre_institucion`),
+    `modo_sistema` = VALUES(`modo_sistema`),
+    `telefono` = VALUES(`telefono`),
+    `direccion` = VALUES(`direccion`);
+
+-- 3. Datos del desarrollador
+INSERT INTO `info_desarrollador` (
+    `id`, `nombre_completo`, `rol_titulo`, `especialidad`, `correo`, `telefono`,
+    `github_url`, `portafolio_url`, `bio_resumen`, `version_sistema`, `anio`
+) VALUES (
+    1, 'Omar Antonio Pinto Monzón', 'Desarrollador de Sistemas y Educador Técnico',
+    'PHP, MySQL, Python (Tkinter/SQLite3), Linux y Arquitectura Web',
+    'op2020pk@gmail.com', '+58 412-367-9938',
+    'https://github.com/op2020pk-ux', 'https://github.com/op2020pk-ux',
+    'Desarrollador enfocado en sistemas académicos y administrativos modulares con soporte para entornos LAMPP/Linux y bases de datos relacionales.',
+    '1.0.0', '2026'
+)
+ON DUPLICATE KEY UPDATE
+    `nombre_completo` = VALUES(`nombre_completo`),
+    `especialidad` = VALUES(`especialidad`),
+    `anio` = VALUES(`anio`);
+
+-- 4. Periodos lectivos y lapsos / cortes
+INSERT INTO `periodos_lectivos` (`id`, `nombre`, `tipo`, `fecha_inicio`, `fecha_fin`, `estado`) VALUES
+(1, 'Periodo Académico 2026-I', 'semestral', '2026-03-02', '2026-08-15', 'cerrado'),
+(2, 'Periodo Académico 2026-II', 'semestral', '2026-09-14', '2027-02-20', 'activo')
+ON DUPLICATE KEY UPDATE
+    `nombre` = VALUES(`nombre`),
+    `estado` = VALUES(`estado`);
+
+INSERT INTO `lapsos_cortes` (`id`, `periodo_id`, `nombre`, `orden`, `ponderacion_pct`, `estado`) VALUES
+(1, 2, 'Corte I (Evaluación Continua)', 1, 30.00, 'abierto'),
+(2, 2, 'Corte II (Prácticas y Proyectos)', 2, 35.00, 'abierto'),
+(3, 2, 'Corte III (Evaluación Final)', 3, 35.00, 'abierto')
+ON DUPLICATE KEY UPDATE
+    `nombre` = VALUES(`nombre`),
+    `ponderacion_pct` = VALUES(`ponderacion_pct`);
+
+-- 5. Usuarios (mantiene id=1 intacto; agrega profesores, obreros, administrativos y 16 estudiantes)
+INSERT IGNORE INTO `usuarios` (
+    `id`, `cedula`, `nombres`, `apellidos`, `email`, `password`, `telefono`,
+    `foto_url`, `tipo_vinculo`, `estado_cuenta`, `rol_id`
+) VALUES
+-- Profesores / Docentes (id 10..15)
+(10, 'V-14258963', 'Carlos Eduardo', 'Ríos Mendoza', 'c.rios@siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0414-5102211', 'public/uploads/users_photos/default-user.png', 'docente', 'activo', 3),
+(11, 'V-15874123', 'Elena María', 'Castillo Peña', 'e.castillo@siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0412-6203322', 'public/uploads/users_photos/default-user.png', 'docente', 'activo', 3),
+(12, 'V-13987456', 'José Gregorio', 'Quintero Rivas', 'j.quintero@siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0424-7304433', 'public/uploads/users_photos/default-user.png', 'docente', 'activo', 3),
+(13, 'V-16452389', 'Patricia Alejandra', 'Salazar León', 'p.salazar@siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0416-8405544', 'public/uploads/users_photos/default-user.png', 'docente', 'activo', 3),
+(14, 'V-12789456', 'Miguel Ángel', 'Morales Vera', 'm.morales@siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0414-9506655', 'public/uploads/users_photos/default-user.png', 'docente', 'activo', 3),
+(15, 'V-17123654', 'Gabriela Sofía', 'Herrera Díaz', 'g.herrera@siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0412-2607766', 'public/uploads/users_photos/default-user.png', 'docente', 'activo', 3),
+
+-- Personal Obrero (id 20..25)
+(20, 'V-11456789', 'Ramón Antonio', 'Paredes Soto', 'r.paredes@siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0416-3111101', 'public/uploads/users_photos/default-user.png', 'obrero', 'activo', 2),
+(21, 'V-18654321', 'Yolanda Coromoto', 'Figueroa Gil', 'y.figueroa@siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0414-3222202', 'public/uploads/users_photos/default-user.png', 'obrero', 'activo', 2),
+(22, 'V-14963852', 'Jesús Rafael', 'Aular Campos', 'j.aular@siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0424-3333303', 'public/uploads/users_photos/default-user.png', 'obrero', 'activo', 2),
+(23, 'V-19357824', 'Rosaura del Carmen', 'Blanco Núñez', 'r.blanco@siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0412-3444404', 'public/uploads/users_photos/default-user.png', 'obrero', 'activo', 2),
+(24, 'V-15246810', 'Wilmer José', 'Tovar Delgado', 'w.tovar@siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0416-3555505', 'public/uploads/users_photos/default-user.png', 'obrero', 'activo', 2),
+
+-- Administrativos (id 26..27)
+(26, 'V-16789123', 'Mariela Josefina', 'Cordero Ruiz', 'm.cordero@siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0414-4118899', 'public/uploads/users_photos/default-user.png', 'administrativo', 'activo', 2),
+(27, 'V-17894512', 'Humberto Enrique', 'Lugo Palma', 'h.lugo@siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0412-4229900', 'public/uploads/users_photos/default-user.png', 'administrativo', 'activo', 4),
+
+-- Estudiantes Universitarios (id 101..116)
+(101, 'V-28451201', 'Andrés Felipe', 'Suárez Mora', 'a.suarez101@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0414-5010101', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(102, 'V-29147802', 'Valentina Isabel', 'Gómez Briceño', 'v.gomez102@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0412-5020202', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(103, 'V-27963203', 'Diego Armando', 'Vargas Ochoa', 'd.vargas103@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0424-5030303', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(104, 'V-30125404', 'Camila Andrea', 'Reyes Castellanos', 'c.reyes104@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0416-5040404', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(105, 'V-28741905', 'Sebastián David', 'Molina Acosta', 's.molina105@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0414-5050505', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(106, 'V-29584106', 'Sofía Alejandra', 'Nava Contreras', 's.nava106@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0412-5060606', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(107, 'V-27369807', 'Luis Alejandro', 'Pinto Romero', 'l.pinto107@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0424-5070707', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(108, 'V-30456108', 'Valeria Nazareth', 'Díaz Escalona', 'v.diaz108@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0416-5080808', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(109, 'V-28123909', 'Daniel José', 'Cárdenas Pérez', 'd.cardenas109@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0414-5090909', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(110, 'V-29874510', 'Mariana Lucía', 'Silva Urbina', 'm.silva110@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0412-5101010', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(111, 'V-27654311', 'Gabriel Antonio', 'Ramos Sosa', 'g.ramos111@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0424-5111111', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(112, 'V-30789112', 'Isabella Cristina', 'Castro Delgado', 'i.castro112@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0416-5121212', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(113, 'V-28963113', 'Samuel Eduardo', 'Peña Mendoza', 's.pena113@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0414-5131313', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(114, 'V-29321414', 'Nicole Valentina', 'Rojas Farías', 'n.rojas114@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0412-5141414', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(115, 'V-27147815', 'Javier Enrique', 'Ortega Gil', 'j.ortega115@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0424-5151515', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5),
+(116, 'V-30951216', 'Paola Estefanía', 'Zambrano Tovar', 'p.zambrano116@est.siga-univ.edu', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', '0416-5161616', 'public/uploads/users_photos/default-user.png', 'estudiante', 'activo', 5);
+
+-- 6. Fichas de personal (profesores, obreros y administrativos)
+INSERT IGNORE INTO `fichas_personal` (
+    `id`, `usuario_id`, `codigo_empleado`, `cargo`, `departamento_area`,
+    `tipo_personal`, `fecha_ingreso`, `fecha_fin_servicio`, `observaciones`, `activo`
+) VALUES
+(1, 10, 'DOC-2024-001', 'Profesor Asociado', 'Ingeniería en Informática', 'docente', '2022-02-01', NULL, 'Coordinador de programación y bases de datos', 1),
+(2, 11, 'DOC-2024-002', 'Profesora Titular', 'Ingeniería en Sistemas', 'docente', '2021-09-15', NULL, 'Docente de ingeniería de software y redes', 1),
+(3, 12, 'DOC-2024-003', 'Profesor Agregado', 'Ingeniería Industrial', 'docente', '2023-03-01', NULL, 'Investigación de operaciones y logística', 1),
+(4, 13, 'DOC-2024-004', 'Profesora Asistente', 'Administración y Contaduría', 'docente', '2023-09-10', NULL, 'Contabilidad gerencial y finanzas', 1),
+(5, 14, 'DOC-2024-005', 'Profesor Asociado', 'Electrónica y Telecomunicaciones', 'docente', '2020-10-05', NULL, 'Sistemas embebidos y automatización', 1),
+(6, 15, 'DOC-2025-006', 'Profesora Instructora', 'Ciencias Básicas y Matemáticas', 'docente', '2025-01-20', NULL, 'Cálculo aplicado y álgebra lineal', 1),
+
+(7, 20, 'OBR-2024-001', 'Obrero de Mantenimiento General', 'Servicios Generales y Planta Física', 'obrero', '2021-05-10', NULL, 'Mantenimiento de aulas, herrería y reparaciones', 1),
+(8, 21, 'OBR-2024-002', 'Obrera de Limpieza y Aseo', 'Servicios Generales y Saneamiento', 'obrero', '2022-03-14', NULL, 'Limpieza de laboratorios y áreas comunes', 1),
+(9, 22, 'OBR-2024-003', 'Obrero de Jardinería y Áreas Verdes', 'Servicios Generales y Ornato', 'obrero', '2022-07-01', NULL, 'Cuidado de jardines y caminerías', 1),
+(10, 23, 'OBR-2024-004', 'Obrera de Mantenimiento y Aseo', 'Servicios Generales y Saneamiento', 'obrero', '2023-01-16', NULL, 'Atención de edificaciones y anexos', 1),
+(11, 24, 'OBR-2025-005', 'Obrero de Servicios y Carga', 'Logística y Almacén Institucional', 'obrero', '2025-02-03', NULL, 'Traslado de equipos, mobiliario y suministros', 1),
+
+(12, 26, 'ADM-2024-001', 'Coordinadora de Control de Estudios', 'Secretaría y Control de Estudios', 'administrativo', '2021-01-10', NULL, 'Gestión de expedientes y actas', 1),
+(13, 27, 'ADM-2024-002', 'Analista de Carnetización y Seguridad', 'Seguridad y Control de Acceso', 'administrativo', '2022-08-20', NULL, 'Emisión y validación de carnets', 1);
+
+INSERT IGNORE INTO `asignacion_rol_personal` (`id`, `ficha_personal_id`, `rol_id`, `sede_nombre`, `fecha_asignacion`) VALUES
+(1, 1, 3, 'Sede Principal', '2024-01-15'),
+(2, 2, 3, 'Sede Principal', '2024-01-15'),
+(3, 3, 3, 'Sede Principal', '2024-01-15'),
+(4, 4, 3, 'Sede Principal', '2024-01-15'),
+(5, 5, 3, 'Sede Principal', '2024-01-15'),
+(6, 6, 3, 'Sede Principal', '2025-01-20'),
+(7, 7, 2, 'Sede Principal', '2024-01-15'),
+(8, 8, 2, 'Sede Principal', '2024-01-15'),
+(9, 9, 2, 'Sede Principal', '2024-01-15'),
+(10, 10, 2, 'Sede Principal', '2024-01-15'),
+(11, 11, 2, 'Sede Principal', '2025-02-03'),
+(12, 12, 2, 'Sede Principal', '2024-01-15'),
+(13, 13, 4, 'Sede Principal', '2024-01-15');
+
+-- 7. Estudiantes universitarios con menciones de carrera en `nivel_o_carrera` y `sexo` poblado
+INSERT IGNORE INTO `estudiantes` (
+    `id`, `usuario_id`, `codigo_expediente`, `nivel_o_carrera`, `seccion_o_cohorte`, `sexo`,
+    `representante_nombre`, `representante_telefono`, `condiciones_medicas`, `estado_academico`
+) VALUES
+(1, 101, 'EXP-UNIV-0001', 'Ingeniería en Informática - Mención Desarrollo de Software', 'Trayecto II - Sec A', 'Masculino', 'Marisol Mora', '0414-8801101', 'Ninguna', 'Activo'),
+(2, 102, 'EXP-UNIV-0002', 'Ingeniería en Informática - Mención Redes y Telecomunicaciones', 'Trayecto II - Sec A', 'Femenino', 'Luis Gómez', '0412-8801102', 'Ninguna', 'Activo'),
+(3, 103, 'EXP-UNIV-0003', 'Ingeniería en Sistemas - Mención Base de Datos e Inteligencia de Negocios', 'Trayecto III - Sec B', 'Masculino', 'Yaritza Ochoa', '0424-8801103', 'Ninguna', 'Activo'),
+(4, 104, 'EXP-UNIV-0004', 'Ingeniería en Sistemas - Mención Seguridad Informática', 'Trayecto III - Sec B', 'Femenino', 'Pedro Castellanos', '0416-8801104', 'Ninguna', 'Activo'),
+(5, 105, 'EXP-UNIV-0005', 'Ingeniería Industrial - Mención Gestión de Producción y Calidad', 'Trayecto I - Sec A', 'Masculino', 'Elena Acosta', '0414-8801105', 'Ninguna', 'Activo'),
+(6, 106, 'EXP-UNIV-0006', 'Ingeniería Industrial - Mención Logística y Cadena de Suministro', 'Trayecto I - Sec A', 'Femenino', 'Carlos Contreras', '0412-8801106', 'Ninguna', 'Activo'),
+(7, 107, 'EXP-UNIV-0007', 'Licenciatura en Administración - Mención Gerencia y Finanzas', 'Trayecto II - Sec C', 'Masculino', 'Norka Romero', '0424-8801107', 'Ninguna', 'Activo'),
+(8, 108, 'EXP-UNIV-0008', 'Licenciatura en Administración - Mención Recursos Humanos', 'Trayecto II - Sec C', 'Femenino', 'José Escalona', '0416-8801108', 'Ninguna', 'Activo'),
+(9, 109, 'EXP-UNIV-0009', 'Ingeniería Electrónica - Mención Automatización y Control', 'Trayecto III - Sec A', 'Masculino', 'Zulma Pérez', '0414-8801109', 'Ninguna', 'Activo'),
+(10, 110, 'EXP-UNIV-0010', 'Ingeniería Electrónica - Mención Instrumentación Industrial', 'Trayecto III - Sec A', 'Femenino', 'Raúl Urbina', '0412-8801110', 'Ninguna', 'Activo'),
+(11, 111, 'EXP-UNIV-0011', 'Licenciatura en Contaduría Pública - Mención Auditoría y Control Fiscal', 'Trayecto I - Sec B', 'Masculino', 'Mireya Sosa', '0424-8801111', 'Ninguna', 'Activo'),
+(12, 112, 'EXP-UNIV-0012', 'Licenciatura en Contaduría Pública - Mención Costos y Presupuesto', 'Trayecto I - Sec B', 'Femenino', 'Víctor Delgado', '0416-8801112', 'Ninguna', 'Activo'),
+(13, 113, 'EXP-UNIV-0013', 'Ingeniería en Informática - Mención Desarrollo de Software', 'Trayecto IV - Sec A', 'Masculino', 'Judith Mendoza', '0414-8801113', 'Ninguna', 'Activo'),
+(14, 114, 'EXP-UNIV-0014', 'Ingeniería en Sistemas - Mención Base de Datos e Inteligencia de Negocios', 'Trayecto IV - Sec B', 'Femenino', 'Ángel Farías', '0412-8801114', 'Ninguna', 'Activo'),
+(15, 115, 'EXP-UNIV-0015', 'Ingeniería Industrial - Mención Gestión de Producción y Calidad', 'Trayecto II - Sec B', 'Masculino', 'Belkis Gil', '0424-8801115', 'Ninguna', 'Activo'),
+(16, 116, 'EXP-UNIV-0016', 'Licenciatura en Administración - Mención Gerencia y Finanzas', 'Trayecto III - Sec C', 'Femenino', 'Héctor Tovar', '0416-8801116', 'Ninguna', 'Activo');
+
+-- 8. Unidades curriculares universitarias
+INSERT IGNORE INTO `unidades_curriculares` (
+    `id`, `codigo`, `nombre`, `nivel_o_trayecto`, `creditos`, `horas_semanales`, `docente_id`
+) VALUES
+(1, 'INF-201', 'Programación Orientada a Objetos', 'Ingeniería en Informática - Mención Desarrollo de Software', 4, 5, 10),
+(2, 'RED-202', 'Redes de Computadoras y Protocolos', 'Ingeniería en Informática - Mención Redes y Telecomunicaciones', 4, 5, 11),
+(3, 'BD-301', 'Administración de Bases de Datos', 'Ingeniería en Sistemas - Mención Base de Datos e Inteligencia de Negocios', 4, 5, 10),
+(4, 'SEG-302', 'Seguridad y Auditoría de Sistemas', 'Ingeniería en Sistemas - Mención Seguridad Informática', 3, 4, 11),
+(5, 'IND-101', 'Procesos Industriales y Calidad', 'Ingeniería Industrial - Mención Gestión de Producción y Calidad', 4, 5, 12),
+(6, 'LOG-102', 'Logística y Cadena de Suministro', 'Ingeniería Industrial - Mención Logística y Cadena de Suministro', 3, 4, 12),
+(7, 'FIN-203', 'Finanzas Corporativas y Presupuesto', 'Licenciatura en Administración - Mención Gerencia y Finanzas', 4, 4, 13),
+(8, 'AUT-304', 'Sistemas de Control y Automatización', 'Ingeniería Electrónica - Mención Automatización y Control', 4, 5, 14),
+(9, 'MAT-105', 'Matemática Aplicada a la Ingeniería', 'Trayecto I - Básico Universitario', 4, 6, 15);
+
+-- 9. Plan de evaluación y calificaciones
+INSERT IGNORE INTO `plan_evaluacion` (
+    `id`, `unidad_curricular_id`, `lapso_corte_id`, `docente_id`,
+    `titulo_evaluacion`, `tipo_evaluacion`, `ponderacion_pct`, `nota_maxima`, `fecha_evaluacion`
+) VALUES
+(1, 1, 1, 10, 'Práctica de Clases y Encapsulamiento', 'Práctica de Laboratorio', 30.00, 20.00, '2026-10-15'),
+(2, 2, 1, 11, 'Diseño de Topología y Subredes', 'Proyecto Práctico', 30.00, 20.00, '2026-10-20'),
+(3, 3, 1, 10, 'Modelado Relacional y Consultas SQL', 'Examen Práctico', 30.00, 20.00, '2026-10-25'),
+(4, 5, 1, 12, 'Análisis de Flujo de Producción', 'Informe Técnico', 30.00, 20.00, '2026-10-28'),
+(5, 7, 1, 13, 'Análisis de Estados Financieros', 'Taller Evaluativo', 30.00, 20.00, '2026-11-02'),
+(6, 9, 1, 15, 'Derivadas e Integrales Aplicadas', 'Examen Escrito', 30.00, 20.00, '2026-11-05');
+
+INSERT IGNORE INTO `calificaciones_estudiante` (
+    `id`, `estudiante_id`, `unidad_curricular_id`, `lapso_corte_id`, `docente_id`, `nota`, `observacion`
+) VALUES
+(1, 1, 1, 1, 10, 18.50, 'Excelente desempeño en programación'),
+(2, 2, 2, 1, 11, 17.00, 'Buen manejo de redes'),
+(3, 3, 3, 1, 10, 19.00, 'Dominio sobresaliente de SQL'),
+(4, 4, 4, 1, 11, 16.50, 'Cumplió con los laboratorios'),
+(5, 5, 5, 1, 12, 15.50, 'Aprobado en corte I'),
+(6, 6, 6, 1, 12, 18.00, 'Buen análisis logístico'),
+(7, 7, 7, 1, 13, 17.50, 'Sólida interpretación financiera'),
+(8, 8, 7, 1, 13, 16.00, 'Evaluación satisfactoria'),
+(9, 9, 8, 1, 14, 18.00, 'Buen diseño de control'),
+(10, 10, 8, 1, 14, 19.50, 'Destacada en laboratorio'),
+(11, 11, 9, 1, 15, 15.00, 'Aprobado'),
+(12, 12, 9, 1, 15, 17.00, 'Buen rendimiento');
+
+-- 10. Constancias, carnets y boletas
+INSERT IGNORE INTO `constancias_estudio` (
+    `id`, `estudiante_id`, `periodo_id`, `motivo_solicitud`, `dirigida_a`, `codigo_verificacion`, `emitida_por_id`
+) VALUES
+(1, 1, 2, 'Trámite de beca estudiantil', 'Dirección de Bienestar Estudiantil', 'CONST-2026-0001', 1),
+(2, 2, 2, 'Constancia de inscripción universitaria', 'A quien pueda interesar', 'CONST-2026-0002', 1),
+(3, 4, 2, 'Pasantías y acreditación académica', 'Coordinación de Enlace Institucional', 'CONST-2026-0003', 1),
+(4, 6, 2, 'Trámite de transporte estudiantil', 'Ministerio del Poder Popular para el Transporte', 'CONST-2026-0004', 1);
+
+INSERT IGNORE INTO `carnets_emitidos` (
+    `id`, `usuario_id`, `tipo_portador`, `codigo_carnet`, `fecha_emision`, `fecha_vencimiento`, `estado`, `emitida_por_id`
+) VALUES
+(1, 101, 'estudiante', 'CRN-EST-2026-101', '2026-09-15', '2027-09-15', 'vigente', 1),
+(2, 102, 'estudiante', 'CRN-EST-2026-102', '2026-09-15', '2027-09-15', 'vigente', 1),
+(3, 10, 'docente', 'CRN-DOC-2026-010', '2026-09-15', '2027-09-15', 'vigente', 1),
+(4, 20, 'obrero', 'CRN-OBR-2026-020', '2026-09-15', '2027-09-15', 'vigente', 1);
+
+INSERT IGNORE INTO `boletas_control_estudio` (
+    `id`, `estudiante_id`, `periodo_id`, `tipo_reporte`, `promedio_general`, `estado_academico`, `codigo_verificacion`, `generado_por_id`
+) VALUES
+(1, 1, 2, 'control_estudio_univ', 18.50, 'Regular / Aprobado', 'BOL-2026-0001', 1),
+(2, 2, 2, 'control_estudio_univ', 17.00, 'Regular / Aprobado', 'BOL-2026-0002', 1),
+(3, 3, 2, 'control_estudio_univ', 19.00, 'Regular / Sobresaliente', 'BOL-2026-0003', 1),
+(4, 4, 2, 'control_estudio_univ', 16.50, 'Regular / Aprobado', 'BOL-2026-0004', 1);
+
+SET FOREIGN_KEY_CHECKS = 1;

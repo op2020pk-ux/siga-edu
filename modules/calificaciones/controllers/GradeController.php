@@ -115,7 +115,7 @@ class GradeController
         return $docentes;
     }
 
-    public static function entry(PDO $pdo, array $currentUser): array
+    public static function entry(PDO $pdo, array $currentUser, string $redirectRoute = 'grade_entry'): array
     {
         Rbac::requirePermission($pdo, $currentUser, 'calificaciones.cargar');
         $message = null;
@@ -235,7 +235,6 @@ class GradeController
                         $lapsoCols = self::getTableColumns($pdo, 'lapsos_cortes');
                         $periodoId = self::ensureDefaultPeriodoLectivo($pdo);
 
-                        // Detectar valor válido para la columna 'estado' si existe
                         $estadoValido = null;
                         if (in_array('estado', $lapsoCols, true)) {
                             $colInfo = $pdo->query("SHOW COLUMNS FROM `lapsos_cortes` LIKE 'estado'")->fetch(PDO::FETCH_ASSOC);
@@ -348,7 +347,11 @@ class GradeController
             }
         }
 
+        $config = $pdo->query("SELECT * FROM configuracion_sistema WHERE id = 1")->fetch(PDO::FETCH_ASSOC) ?: [];
+
         return [
+            'current_route' => $redirectRoute,
+            'config' => $config,
             'estudiantes' => $estudiantes,
             'materias' => $materias,
             'lapsos' => $lapsos,

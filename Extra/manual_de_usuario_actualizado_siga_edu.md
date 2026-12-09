@@ -65,7 +65,24 @@ El acceso a **SIGA-EDU** está diseñado en dos etapas visuales para ofrecer una
 
 ---
 
-### 02. Módulo de Estudiantes
+### 02. Módulo del Dashboard
+*Indicadores en tiempo real y vista principal de inicio*
+
+Este módulo actúa como la pantalla de bienvenida tras iniciar sesión y resume en tiempo real la actividad institucional mediante tarjetas compactas en tonos pasteles suaves, con acceso directo a las acciones más frecuentes.
+
+> **[ ESPACIO RESERVADO PARA CAPTURA DE PANTALLA — MÓDULO 02: MÓDULO DEL DASHBOARD ]**  
+> *Inserta aquí la imagen de la ventana de este módulo para acompañar la guía.*
+
+- **Estudiantes y Desglose por Sexo:** Muestra el total de matrícula registrada y detalla en tiempo real cuántos **Masculinos** y cuántas **Femeninas** hay según el campo `sexo` en la base de datos.
+- **Profesores y Personal Obrero:** Presenta los conteos activos de docentes/profesores y del personal obrero (mantenimiento, limpieza y servicios), junto al total del personal.
+- **Grados / Menciones, Unidades Curriculares y Calificaciones:** Resume la cantidad de grados, trayectos, carreras o menciones registradas, asignaturas activas, lapsos y calificaciones cargadas en el sistema.
+- **Accesos Directos y Ubicación en el Menú:** Se ubica en la parte superior del menú lateral (encima de **Estudiantes**) y es la primera vista al ingresar al sistema, con botones rápidos como **«+ Estudiante»** y **«Cargar Notas»**.
+
+![Captura del Módulo 02 - Dashboard](capture/006.png)
+
+---
+
+### 03. Módulo de Estudiantes
 *Expedientes estudiantiles, registro automático y edición de fichas*
 
 Este módulo centraliza el padrón de estudiantes activos, permitiendo consultar sus expedientes, registrar nuevos ingresos con numeración automática y actualizar datos o fotografías en cualquier momento.
@@ -84,11 +101,11 @@ Este módulo centraliza el padrón de estudiantes activos, permitiendo consultar
 
 > **Recomendación sobre Fotografías Estudiantiles:** Al cargar o actualizar la foto de un estudiante (en formato `JPG`, `PNG` o `WEBP`), la imagen se vincula automáticamente tanto a su **Expediente Estudiantil** como a su **Carnet Institucional**.
 
-![Captura del Módulo 02 - Estudiantes](capture/2_Estudiantes.png)
+![Captura del Módulo 02 - Estudiantes](capture/dashboard.png)
 
 ---
 
-### 03. Módulo de Personal y Servicio
+### 04. Módulo de Personal y Servicio
 *Gestión del talento humano docente, administrativo y obrero*
 
 Permite mantener organizado el registro de todo el personal que labora o presta servicio en la institución, facilitando su vinculación con roles del sistema y emisión de carnets.
@@ -104,7 +121,7 @@ Permite mantener organizado el registro de todo el personal que labora o presta 
 
 ---
 
-### 04. Módulo de Cargar Notas y Plan de Evaluación
+### 05. Módulo de Cargar Notas y Plan de Evaluación
 *Registro de calificaciones, planificación por asignatura y reporte imprimible en PDF*
 
 Diseñado para que los docentes y el personal de control de estudios registren calificaciones, estructuren el plan de evaluación por asignatura y lapso, personalicen las formas de evaluar y generen el reporte oficial de un plan de evaluación específico listo para imprimir o guardar en PDF.
@@ -130,7 +147,7 @@ Diseñado para que los docentes y el personal de control de estudios registren c
 
 ---
 
-### 05. Módulo de Avance, Boleta y Control de Estudios
+### 06. Módulo de Avance, Boleta y Control de Estudios
 *Reportes académicos adaptables según el nivel educativo*
 
 Este módulo consolida las calificaciones cargadas y genera vistas listas para revisión o impresión, adaptándose automáticamente a la modalidad configurada en el sistema (*Escuela/Liceo* o *Universidad*).
@@ -148,7 +165,7 @@ Este módulo consolida las calificaciones cargadas y genera vistas listas para r
 
 ---
 
-### 06. Módulo de Constancias de Estudio
+### 07. Módulo de Constancias de Estudio
 *Emisión e impresión de documentos oficiales*
 
 Agiliza la atención administrativa permitiendo generar constancias de estudio formales con los datos actualizados del estudiante y de la institución.
@@ -164,7 +181,7 @@ Agiliza la atención administrativa permitiendo generar constancias de estudio f
 | ![Captura del Módulo 06 - Constancias de Estudio](<capture/06_Constancias_de_Estudio.png>) | ![Captura del Módulo 06 - Constancias de Estudio A](<capture/06_Constancias_de_Estudio_A.png>) |
 ---
 
-### 07. Módulo de Carnets (Frente y Reverso)
+### 08. Módulo de Carnets (Frente y Reverso)
 *Identificación institucional lista para imprimir*
 
 Permite emitir carnets institucionales personalizados a doble cara para estudiantes, docentes, personal administrativo y pasantes.
@@ -185,7 +202,7 @@ Permite emitir carnets institucionales personalizados a doble cara para estudian
 
 ---
 
-### 08. Módulo de Aprobar Cuentas
+### 09. Módulo de Aprobar Cuentas
 *Validación de solicitudes de acceso de nuevos usuarios*
 
 Cuando un usuario solicita la creación de su cuenta desde la pantalla de inicio de sesión, su registro permanece en estado pendiente hasta ser autorizado por un administrador.
@@ -200,7 +217,7 @@ Cuando un usuario solicita la creación de su cuenta desde la pantalla de inicio
 
 ---
 
-### 09. Módulo de Roles y Permisos
+### 10. Módulo de Roles y Permisos
 *Control de seguridad basado en perfiles (RBAC)*
 
 Garantiza que cada usuario visualice y opere únicamente las funciones correspondientes a su responsabilidad dentro de la institución.
@@ -214,7 +231,7 @@ Garantiza que cada usuario visualice y opere únicamente las funciones correspon
 
 ---
 
-### 10. Módulo de Configuración
+### 11. Módulo de Configuración
 *Personalización institucional y portada de inicio*
 
 Centraliza la identidad visual y operativa de **SIGA-EDU** para adaptarlo a cualquier institución educativa o universitaria.
@@ -230,7 +247,7 @@ Centraliza la identidad visual y operativa de **SIGA-EDU** para adaptarlo a cual
 
 ---
 
-### 11. Módulo del Desarrollador
+### 12. Módulo del Desarrollador
 *Información técnica, autoría y canales de soporte*
 
 Presenta la ficha profesional del creador del sistema, las especificaciones técnicas de la plataforma y los medios directos de comunicación para soporte o mejoras.
