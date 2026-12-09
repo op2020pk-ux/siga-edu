@@ -265,3 +265,25 @@ Presenta la ficha profesional del creador del sistema, las especificaciones téc
 ---
 
 > **Soporte Técnico y Mantenimiento:** Para asistencia técnica, actualizaciones funcionales o implementación institucional de **SIGA-EDU**, consulta los canales oficiales disponibles dentro del módulo **«Desarrollador»** en el menú principal del sistema.
+
+---
+
+## Nota: Pasos para poner otro logo y otra portada en la otra PC
+
+1. **Asegura permisos de escritura en las carpetas de imágenes y config**
+   * **Contexto:** En la PC nueva, tras importar el proyecto y la BD.
+   * En Linux/LAMPP, verifica que `public/uploads/institution/` y `config/` permitan escribir al servidor web:
+
+     ```bash
+     sudo mkdir -p /opt/lampp/htdocs/siga-edu/public/uploads/institution /opt/lampp/htdocs/siga-edu/config && sudo chmod -R 775 /opt/lampp/htdocs/siga-edu/public/uploads/institution /opt/lampp/htdocs/siga-edu/config
+     ```
+
+2. **Selecciona el nuevo logo y la nueva imagen de inicio**
+   * **Contexto:** Navegador en la PC nueva (`route=settings`).
+   * Entra a **Configuración**, elige el nuevo archivo en **Logo de la Institución** (o de `img_desarrollador/`) y el nuevo archivo en **Imagen de Inicio a Pantalla Completa**, marcando si quieres mostrar la portada al inicio.
+   * **Verificación:** Ves la vista previa de ambas imágenes en pantalla antes de enviar el formulario.
+
+3. **Guarda y comprueba en el login y el menú lateral**
+   * **Contexto:** Botón **Guardar Configuración**.
+   * Haz clic en **Guardar Configuración** y luego revisa `route=login` y la barra lateral con `Ctrl + F5`.
+   * **Verificación:** Aparece el mensaje de guardado correcto y se muestran las nuevas imágenes tanto en el acceso como en el menú.
