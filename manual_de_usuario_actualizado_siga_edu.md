@@ -78,7 +78,7 @@ Este módulo actúa como la pantalla de bienvenida tras iniciar sesión y resume
 - **Grados / Menciones, Unidades Curriculares y Calificaciones:** Resume la cantidad de grados, trayectos, carreras o menciones registradas, asignaturas activas, lapsos y calificaciones cargadas en el sistema.
 - **Accesos Directos y Ubicación en el Menú:** Se ubica en la parte superior del menú lateral (encima de **Estudiantes**) y es la primera vista al ingresar al sistema, con botones rápidos como **«+ Estudiante»** y **«Cargar Notas»**.
 
-![Captura del Módulo 02 - Dashboard](capture/006.png)
+![Captura del Módulo 02 - Dashboard](capture/dashboard.png)
 
 ---
 
